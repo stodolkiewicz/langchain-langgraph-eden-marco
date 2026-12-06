@@ -8,8 +8,6 @@ from langchain_openai import ChatOpenAI
 load_dotenv()
 
 def main():
-    print("Hello from langchain-eden-marco!")
-
     information = """
     """
 
