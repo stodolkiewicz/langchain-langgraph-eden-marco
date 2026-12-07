@@ -1,16 +1,42 @@
 from dotenv import load_dotenv
 import os
 
-from langchain_core.prompts import PromptTemplate
-from langchain_core.runnables import Runnable
-from langchain_openai import ChatOpenAI
+from langchain_unstructured import UnstructuredLoader
+from langchain_text_splitters import CharacterTextSplitter
+from langchain_openai import OpenAIEmbeddings
+from langchain_pinecone import PineconeVectorStore
 
 load_dotenv()
 
 def main():
     print("ingesting...")
-    print(os.environ['PINECONE_API_KEY'])
 
+    # 1. load document
+    loader = UnstructuredLoader(
+        file_path="mediumblog1.txt",
+        chunking_strategy="basic",
+        max_characters=1000000
+    )
+    document = loader.load()
+
+    # 2. split document text
+    text_splitter = CharacterTextSplitter(
+        chunk_size=1000,
+        chunk_overlap=0,
+    )
+    texts = text_splitter.split_documents(document)
+
+    print(f"created {len(texts)} chunks")
+
+    # 3. embeddings
+    embeddings = OpenAIEmbeddings(openai_api_key=os.environ.get("OPENAI_API_KEY"))
+    print("ingesting...")
+
+    # 4. store
+    PineconeVectorStore.from_documents(
+        texts, embeddings, index_name=os.environ["INDEX_NAME"]
+    )
+    print("finish")
 
 if __name__ == "__main__":
     main()

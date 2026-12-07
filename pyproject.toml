@@ -8,5 +8,8 @@ dependencies = [
     "langchain>=1.5.2",
     "langchain-openai>=1.8.5",
     "langchain-pinecone>=0.2.13",
+    "langchain-text-splitters>=1.2.0",
+    "langchain-unstructured[local]>=1.0.1",
     "python-dotenv>=1.2.4",
+    "unstructured>=0.27.39",
 ]
