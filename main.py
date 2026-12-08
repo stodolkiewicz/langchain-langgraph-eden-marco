@@ -4,6 +4,8 @@ from dotenv import load_dotenv
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import OpenAIEmbeddings, ChatOpenAI
 from langchain_pinecone import PineconeVectorStore
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.runnables import RunnablePassthrough
 
 load_dotenv()
 
@@ -64,11 +66,28 @@ def retrieval_chain_without_lcel(query: str):
     # 5. return the content
     return response.content
 
+def create_retrieval_chain_with_lcel():
+    from operator import itemgetter
+    retrieval_chain = (
+        RunnablePassthrough.assign(
+            context=itemgetter("question") | retriever | format_docs
+        )
+        | prompt_template
+        | llm
+        | StrOutputParser()
+    )
+
+    return retrieval_chain
+
 
 if __name__ == "__main__":
-    print("Without LCEL")
+    # print("Without LCEL")
     query = "what is pinecone in machine learning"
-    result_without_lcel = retrieval_chain_without_lcel(query)
+    # result_without_lcel = retrieval_chain_without_lcel(query)
+    #
+    # print("\nAnswer: ")
+    # print(result_without_lcel)
 
-    print("\nAnswer: ")
-    print(result_without_lcel)
+    chain_with_lcel = create_retrieval_chain_with_lcel()
+    result_with_lcel = chain_with_lcel.invoke({"question": query})
+    print(result_with_lcel)
